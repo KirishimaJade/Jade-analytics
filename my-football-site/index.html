@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Analytics - メインコンテンツ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo" onclick="location.href='index.html'">
+                <div class="logo-icon">⚽</div>
+                <span>Football Analytics</span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="tab-nav">
+        <a href="index.html" class="tab-link active">📊 メインコンテンツ</a>
+        <a href="news.html" class="tab-link">📰 関連記事・ニュース</a>
+        <a href="settings.html" class="tab-link">⚙️ 設定</a>
+    </nav>
+
+    <div class="container">
+        <div class="main-content">
+            <div id="step-upload">
+                <h1 class="section-title">データをアップロード</h1>
+                <p class="section-subtitle">CSVファイルをアップロードして分析を開始しましょう</p>
+                
+                <div class="card">
+                    <div class="upload-area" id="uploadArea">
+                        <div style="font-size: 72px; margin-bottom: 25px;">📊</div>
+                        <h2 style="color: #fff; font-size: 24px; margin-bottom: 12px;">CSVファイルをドロップ</h2>
+                        <p style="color: var(--color-gray); font-size: 16px; margin: 15px 0;">または</p>
+                        <button class="btn" onclick="document.getElementById('fileInput').click()">
+                            ファイルを選択
+                        </button>
+                        <input type="file" id="fileInput" accept=".csv">
+                        <p style="color: var(--color-gray); font-size: 15px; margin-top: 30px; line-height: 1.6;">
+                            選手統計、試合結果などのサッカーデータに対応<br>
+                            Player, Pos, Squad, Gls, Ast などの列を含むCSVファイル
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="step-templates" style="display: none;">
+                <h1 class="section-title">分析テンプレートを選択</h1>
+                <p class="section-subtitle">
+                    読み込み済み: <strong style="color: var(--color-jade);" id="csvFileName"></strong> 
+                    (<span id="csvInfo"></span>)
+                </p>
+
+                <div class="template-grid">
+                    <div class="template-card" onclick="executeTemplate('player-comparison')">
+                        <div class="template-icon">👥</div>
+                        <h3 class="template-title">選手比較分析</h3>
+                        <p class="template-desc">複数選手の統計を並べて比較。得点力、パス精度、守備貢献度を多角的に評価します。</p>
+                    </div>
+
+                    <div class="template-card" onclick="executeTemplate('team-performance')">
+                        <div class="template-icon">📊</div>
+                        <h3 class="template-title">チームパフォーマンス</h3>
+                        <p class="template-desc">チーム全体の統計を集計・可視化。ポジション別の貢献度や全体傾向を把握します。</p>
+                    </div>
+
+                    <div class="template-card" onclick="executeTemplate('match-trends')">
+                        <div class="template-icon">📈</div>
+                        <h3 class="template-title">試合別推移分析</h3>
+                        <p class="template-desc">試合ごとのパフォーマンス推移を時系列表示。調子の波や成長曲線を確認します。</p>
+                    </div>
+
+                    <div class="template-card" onclick="executeTemplate('position-comparison')">
+                        <div class="template-icon">⚖️</div>
+                        <h3 class="template-title">ポジション別比較</h3>
+                        <p class="template-desc">ポジションごとの平均値や特徴を比較。各ポジションの役割と貢献を理解します。</p>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 50px;">
+                    <button class="btn btn-secondary" onclick="resetToUpload()">
+                        別のデータをアップロード
+                    </button>
+                </div>
+            </div>
+
+            <div id="step-results" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+                    <div>
+                        <h1 class="section-title">分析結果</h1>
+                        <p class="section-subtitle" id="currentTemplateName"></p>
+                    </div>
+                    <button class="btn btn-secondary" onclick="backToTemplates()">
+                        テンプレート選択に戻る
+                    </button>
+                </div>
+
+                <div class="loading" id="analysisLoading">
+                    <div class="spinner"></div>
+                    <p style="color: var(--color-jade); font-size: 16px; font-weight: 700; margin-top: 10px;">
+                        AI分析中...
+                    </p>
+                </div>
+
+                <div id="analysisResults"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer style="background: var(--color-dark); border-top: 1px solid var(--color-gray-dark); padding: 40px 20px; margin-top: 80px;">
+        <div style="max-width: 1600px; margin: 0 auto; text-align: center;">
+            <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; margin-bottom: 20px;">
+                <a href="#" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px; transition: color 0.3s;" onmouseover="this.style.color='var(--color-jade)'" onmouseout="this.style.color='var(--color-gray-light)'">使い方ガイド</a>
+                <a href="#" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px; transition: color 0.3s;" onmouseover="this.style.color='var(--color-jade)'" onmouseout="this.style.color='var(--color-gray-light)'">よくある質問</a>
+                <a href="#" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px; transition: color 0.3s;" onmouseover="this.style.color='var(--color-jade)'" onmouseout="this.style.color='var(--color-gray-light)'">お問い合わせ</a>
+                <a href="terms-of-service.html" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px; transition: color 0.3s;" onmouseover="this.style.color='var(--color-jade)'" onmouseout="this.style.color='var(--color-gray-light)'">利用規約</a>
+                <a href="privacy.html" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px; transition: color 0.3s;" onmouseover="this.style.color='var(--color-jade)'" onmouseout="this.style.color='var(--color-gray-light)'">プライバシーポリシー</a>
+            </div>
+            <p style="color: var(--color-gray); font-size: 13px; margin: 0;">
+                &copy; 2024 Football Analytics Platform. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

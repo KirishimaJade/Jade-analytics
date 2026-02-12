@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Analytics - 関連記事・ニュース</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo" onclick="location.href='index.html'">
+                <div class="logo-icon">⚽</div>
+                <span>Football Analytics</span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="tab-nav">
+        <a href="index.html" class="tab-link">📊 メインコンテンツ</a>
+        <a href="news.html" class="tab-link active">📰 関連記事・ニュース</a>
+        <a href="settings.html" class="tab-link">⚙️ 設定</a>
+    </nav>
+
+    <div class="container">
+        <div class="main-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 20px;">
+                <div>
+                    <h1 class="section-title">関連記事・ニュース</h1>
+                    <p class="section-subtitle">サッカーデータ分析に関する情報を共有</p>
+                </div>
+                <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                    <div style="color: var(--color-gray-light); font-size: 14px;">
+                        ログイン中: <strong style="color: var(--color-jade);" id="currentUsername">user1</strong>
+                        <span style="margin-left: 10px; padding: 4px 10px; background: rgba(0, 212, 170, 0.15); border-radius: 12px; font-size: 11px;" id="userRole">一般</span>
+                    </div>
+                    <button class="btn" onclick="showArticleEditor()">
+                        ✍️ 新規記事を作成
+                    </button>
+                </div>
+            </div>
+
+            <div style="background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 8px; padding: 15px; margin-bottom: 30px;">
+                <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                    <span style="color: var(--color-gray-light); font-size: 14px;">デモ用ユーザー切り替え:</span>
+                    <button onclick="switchUser('user1', false)" class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;">ユーザー1</button>
+                    <button onclick="switchUser('user2', false)" class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;">ユーザー2</button>
+                    <button onclick="switchUser('admin', true)" class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px; border-color: var(--color-jade); color: var(--color-jade);">管理者</button>
+                </div>
+            </div>
+
+            <div style="background: var(--color-dark); border: 1px solid var(--color-gray-dark); border-radius: 12px; padding: 25px; margin-bottom: 30px;">
+                <div style="display: grid; grid-template-columns: 1fr auto; gap: 15px; margin-bottom: 15px;">
+                    <input type="text" id="searchInput" placeholder="記事のタイトルや内容を検索..." 
+                        style="width: 100%; padding: 12px 16px; background: var(--color-black); border: 1px solid var(--color-gray-dark); border-radius: 8px; color: var(--color-gray-light); font-family: var(--font-main); font-size: 14px;"
+                        oninput="filterArticles()">
+                    <button class="btn btn-secondary" onclick="clearFilters()">
+                        フィルタをクリア
+                    </button>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;" id="tagFilters"></div>
+            </div>
+
+            <div id="articleEditor" style="display: none; background: var(--color-dark); border: 2px solid var(--color-jade); border-radius: 12px; padding: 35px; margin-bottom: 40px;">
+                <h2 style="color: var(--color-jade); font-size: 24px; margin-bottom: 25px;">新規記事を作成</h2>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; color: var(--color-gray-light); font-size: 14px; font-weight: 600; margin-bottom: 8px;">タイトル</label>
+                    <input type="text" id="articleTitle" placeholder="記事のタイトルを入力..."
+                        style="width: 100%; padding: 12px; background: var(--color-black); border: 1px solid var(--color-gray-dark); border-radius: 8px; color: var(--color-gray-light); font-family: var(--font-main); font-size: 15px;">
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; color: var(--color-gray-light); font-size: 14px; font-weight: 600; margin-bottom: 8px;">タグ（複数選択可能）</label>
+                    <div id="tagSelector" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;"></div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="newTagInput" placeholder="新しいタグを追加..." 
+                            style="flex: 1; padding: 10px; background: var(--color-black); border: 1px solid var(--color-gray-dark); border-radius: 8px; color: var(--color-gray-light); font-family: var(--font-main); font-size: 14px;">
+                        <button onclick="addNewTag()" style="padding: 10px 20px; background: var(--color-jade); color: var(--color-black); border: none; border-radius: 8px; cursor: pointer; font-family: var(--font-main); font-weight: 600; font-size: 14px;">
+                            タグを追加
+                        </button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; color: var(--color-gray-light); font-size: 14px; font-weight: 600; margin-bottom: 8px;">本文</label>
+                    <textarea id="articleContent" rows="8" placeholder="記事の内容を入力..."
+                        style="width: 100%; padding: 12px; background: var(--color-black); border: 1px solid var(--color-gray-dark); border-radius: 8px; color: var(--color-gray-light); font-family: var(--font-main); font-size: 14px; resize: vertical; line-height: 1.6;"></textarea>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; color: var(--color-gray-light); font-size: 14px; font-weight: 600; margin-bottom: 8px;">ファイル添付</label>
+                    <input type="file" id="articleFile" multiple
+                        style="width: 100%; padding: 12px; background: var(--color-black); border: 1px solid var(--color-gray-dark); border-radius: 8px; color: var(--color-gray-light); font-family: var(--font-main); font-size: 14px;">
+                    <div id="filePreview" style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px;"></div>
+                </div>
+
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn" onclick="saveArticle()">記事を投稿</button>
+                    <button class="btn btn-secondary" onclick="hideArticleEditor()">キャンセル</button>
+                </div>
+            </div>
+
+            <div id="articlesList"></div>
+
+            <div id="pagination"></div>
+
+            <div id="noResults" style="display: none; text-align: center; padding: 60px 20px;">
+                <div style="font-size: 48px; margin-bottom: 20px;">🔍</div>
+                <p style="color: var(--color-gray); font-size: 16px;">該当する記事が見つかりませんでした</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="articleModal">
+        <div class="modal-content-wrapper">
+            <button class="modal-close" onclick="closeArticleModal()">×</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <footer style="background: var(--color-dark); border-top: 1px solid var(--color-gray-dark); padding: 40px 20px; margin-top: 80px;">
+        <div style="max-width: 1600px; margin: 0 auto; text-align: center;">
+            <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; margin-bottom: 20px;">
+                <a href="#" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px;">使い方ガイド</a>
+                <a href="#" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px;">よくある質問</a>
+                <a href="#" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px;">お問い合わせ</a>
+                <a href="terms-of-service.html" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px;">利用規約</a>
+                <a href="privacy.html" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px;">プライバシーポリシー</a>
+            </div>
+            <p style="color: var(--color-gray); font-size: 13px; margin: 0;">
+                &copy; 2024 Football Analytics Platform. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script src="news.js"></script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ユーザー管理 - Football Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-header {
+            background: var(--color-dark);
+            border-bottom: 2px solid var(--color-jade);
+            padding: 20px 40px;
+            margin-bottom: 40px;
+        }
+
+        .admin-nav {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .admin-nav-link {
+            color: var(--color-gray-light);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .admin-nav-link:hover {
+            color: var(--color-jade);
+            background: rgba(0, 212, 170, 0.1);
+        }
+
+        .admin-nav-link.active {
+            color: var(--color-jade);
+            background: rgba(0, 212, 170, 0.15);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--color-dark);
+            border: 1px solid var(--color-gray-dark);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--color-jade);
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            color: var(--color-gray);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            color: #fff;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .stat-change {
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .stat-change.positive {
+            color: var(--color-jade);
+        }
+
+        .stat-change.negative {
+            color: #ff4d4d;
+        }
+
+        .filters-bar {
+            background: var(--color-dark);
+            border: 1px solid var(--color-gray-dark);
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 16px;
+            background: var(--color-black);
+            border: 1px solid var(--color-gray-dark);
+            border-radius: 8px;
+            color: var(--color-gray-light);
+            font-family: var(--font-main);
+            font-size: 14px;
+        }
+
+        .filter-select {
+            padding: 12px 16px;
+            background: var(--color-black);
+            border: 1px solid var(--color-gray-dark);
+            border-radius: 8px;
+            color: var(--color-gray-light);
+            font-family: var(--font-main);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .users-table {
+            background: var(--color-dark);
+            border: 1px solid var(--color-gray-dark);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--color-black);
+        }
+
+        th {
+            padding: 18px 20px;
+            text-align: left;
+            color: var(--color-gray-light);
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--color-gray-dark);
+        }
+
+        td {
+            padding: 18px 20px;
+            color: var(--color-gray-light);
+            font-size: 14px;
+            border-bottom: 1px solid var(--color-gray-dark);
+        }
+
+        tbody tr {
+            transition: background 0.3s;
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 212, 170, 0.05);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--color-jade);
+            color: var(--color-black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .user-email {
+            font-size: 13px;
+            color: var(--color-gray);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge.admin {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+        }
+
+        .badge.user {
+            background: rgba(0, 212, 170, 0.2);
+            color: var(--color-jade);
+        }
+
+        .badge.active {
+            background: rgba(0, 212, 170, 0.2);
+            color: var(--color-jade);
+        }
+
+        .badge.suspended {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa500;
+        }
+
+        .badge.deleted {
+            background: rgba(255, 77, 77, 0.2);
+            color: #ff4d4d;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--color-gray-dark);
+            background: transparent;
+            color: var(--color-gray-light);
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: var(--font-main);
+        }
+
+        .action-btn:hover {
+            border-color: var(--color-jade);
+            color: var(--color-jade);
+        }
+
+        .action-btn.danger:hover {
+            border-color: #ff4d4d;
+            color: #ff4d4d;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .page-btn {
+            padding: 10px 16px;
+            background: var(--color-dark);
+            border: 1px solid var(--color-gray-dark);
+            color: var(--color-gray-light);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: var(--font-main);
+            font-size: 14px;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            border-color: var(--color-jade);
+            color: var(--color-jade);
+        }
+
+        .page-btn.active {
+            background: var(--color-jade);
+            color: var(--color-black);
+            border-color: var(--color-jade);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo" onclick="location.href='index.html'">
+                <div class="logo-icon">⚽</div>
+                <span>Football Analytics</span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="tab-nav">
+        <a href="index.html" class="tab-link">📊 メインコンテンツ</a>
+        <a href="news.html" class="tab-link">📰 関連記事・ニュース</a>
+        <a href="settings.html" class="tab-link">⚙️ 設定</a>
+    </nav>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="admin-header">
+                <h1 class="section-title">管理画面</h1>
+                <p class="section-subtitle">ユーザーとコンテンツを管理</p>
+                <nav class="admin-nav">
+                    <a href="admin-users.html" class="admin-nav-link active">👥 ユーザー管理</a>
+                    <a href="#" class="admin-nav-link">📝 記事管理</a>
+                    <a href="#" class="admin-nav-link">📊 分析履歴</a>
+                    <a href="#" class="admin-nav-link">⚙️ システム設定</a>
+                </nav>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">総ユーザー数</div>
+                    <div class="stat-value" id="totalUsers">0</div>
+                    <div class="stat-change positive">+12 今月</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">アクティブユーザー</div>
+                    <div class="stat-value" id="activeUsers">0</div>
+                    <div class="stat-change positive">+8 今週</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">管理者</div>
+                    <div class="stat-value" id="adminUsers">0</div>
+                    <div class="stat-change">変更なし</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">停止中</div>
+                    <div class="stat-value" id="suspendedUsers">0</div>
+                    <div class="stat-change negative">+2 今週</div>
+                </div>
+            </div>
+
+            <div class="filters-bar">
+                <input type="text" id="searchUsers" class="filter-input" placeholder="ユーザー名、メールアドレスで検索..." oninput="filterUsers()">
+                <select id="filterRole" class="filter-select" onchange="filterUsers()">
+                    <option value="all">すべての権限</option>
+                    <option value="user">一般ユーザー</option>
+                    <option value="admin">管理者</option>
+                </select>
+                <select id="filterStatus" class="filter-select" onchange="filterUsers()">
+                    <option value="all">すべての状態</option>
+                    <option value="active">アクティブ</option>
+                    <option value="suspended">停止中</option>
+                    <option value="deleted">削除済み</option>
+                </select>
+                <button class="btn" onclick="exportUsers()">
+                    📥 CSVエクスポート
+                </button>
+            </div>
+
+            <div class="users-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ユーザー</th>
+                            <th>権限</th>
+                            <th>状態</th>
+                            <th>登録日</th>
+                            <th>最終ログイン</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- JavaScriptで動的に生成 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+
+    <script src="admin-users.js"></script>
+</body>
+</html>

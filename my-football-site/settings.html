@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Analytics - 設定</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo" onclick="location.href='index.html'">
+                <div class="logo-icon">⚽</div>
+                <span>Football Analytics</span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="tab-nav">
+        <a href="index.html" class="tab-link">📊 メインコンテンツ</a>
+        <a href="news.html" class="tab-link">📰 関連記事・ニュース</a>
+        <a href="settings.html" class="tab-link active">⚙️ 設定</a>
+    </nav>
+
+    <div class="container">
+        <div class="main-content">
+            <h1 class="section-title">設定</h1>
+            <p class="section-subtitle">アカウントと環境設定を管理</p>
+
+            <div class="settings-section">
+                <h2 class="settings-header">通知設定</h2>
+                
+                <div class="settings-item">
+                    <div class="settings-info">
+                        <div class="settings-label">新機能のお知らせ</div>
+                        <div class="settings-desc">新しいテンプレートや機能がリリースされた時に通知</div>
+                    </div>
+                    <div class="toggle-switch active" onclick="toggleSwitch(this)"></div>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-info">
+                        <div class="settings-label">記事・ニュース更新</div>
+                        <div class="settings-desc">新しい記事が公開された時に通知</div>
+                    </div>
+                    <div class="toggle-switch active" onclick="toggleSwitch(this)"></div>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-info">
+                        <div class="settings-label">分析完了通知</div>
+                        <div class="settings-desc">データ分析が完了した時に通知</div>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleSwitch(this)"></div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h2 class="settings-header">個人情報管理</h2>
+                
+                <div class="settings-item">
+                    <div class="settings-info">
+                        <div class="settings-label">メールアドレス</div>
+                        <div class="settings-desc">user@example.com</div>
+                    </div>
+                    <button class="btn btn-secondary">変更</button>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-info">
+                        <div class="settings-label">パスワード</div>
+                        <div class="settings-desc">••••••••</div>
+                    </div>
+                    <button class="btn btn-secondary">変更</button>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-info">
+                        <div class="settings-label">データのエクスポート</div>
+                        <div class="settings-desc">保存された分析結果をダウンロード</div>
+                    </div>
+                    <button class="btn btn-secondary">エクスポート</button>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-info">
+                        <div class="settings-label">アカウント削除</div>
+                        <div class="settings-desc">全てのデータが削除されます（この操作は取り消せません）</div>
+                    </div>
+                    <button class="btn btn-secondary" style="color: #ff4d4d; border-color: #ff4d4d;">
+                        削除
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer style="background: var(--color-dark); border-top: 1px solid var(--color-gray-dark); padding: 40px 20px; margin-top: 80px;">
+        <div style="max-width: 1600px; margin: 0 auto; text-align: center;">
+            <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; margin-bottom: 20px;">
+                <a href="#" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px;">使い方ガイド</a>
+                <a href="#" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px;">よくある質問</a>
+                <a href="#" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px;">お問い合わせ</a>
+                <a href="terms-of-service.html" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px;">利用規約</a>
+                <a href="privacy.html" style="color: var(--color-gray-light); text-decoration: none; font-size: 14px;">プライバシーポリシー</a>
+            </div>
+            <p style="color: var(--color-gray); font-size: 13px; margin: 0;">
+                &copy; 2024 Football Analytics Platform. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script src="settings.js"></script>
+</body>
+</html>
